@@ -1,6 +1,6 @@
 {
   "api": {
-    "origin": "",
+    "origin": "http://localhost:8092",
     "prefix": "/api/2.0",
     "timeout": 30000
   },
