@@ -143,6 +143,15 @@ const DocumentService = ({
     e.preventDefault();
     setSaveIsLoading(true);
 
+    console.log("DocumentService onSubmit:", {
+      docServiceUrl,
+      secretKey,
+      authHeader: authHeader ?? initAuthHeader,
+      internalUrl,
+      portalUrl,
+      sslVerification: !isDisabledCertificat,
+    });
+
     changeDocumentServiceLocation(
       docServiceUrl,
       secretKey,
@@ -171,7 +180,16 @@ const DocumentService = ({
           !result?.docServiceSslVerification || false,
         );
       })
-      .catch((err) => toastr.error(err))
+      .catch((err) => {
+        console.error("DocumentService changeDocumentServiceLocation error:", {
+          err,
+          backendMessage: err?.response?.data?.error?.message,
+          responseStatus: err?.response?.status,
+        });
+        const errorMessage =
+          err?.response?.data?.error?.message || err?.message || String(err);
+        toastr.error(errorMessage);
+      })
       .finally(() => setSaveIsLoading(false));
   };
 
@@ -181,6 +199,9 @@ const DocumentService = ({
     setPortalUrlIsValid(true);
 
     setResetIsLoading(true);
+
+    console.log("DocumentService onReset: reset to default settings");
+
     changeDocumentServiceLocation(null, null, null, null, null, true)
       .then((result) => {
         toastr.success(t("Common:ChangesSavedSuccessfully"));
@@ -204,7 +225,14 @@ const DocumentService = ({
 
         setIsShowAdvancedSettings(false);
       })
-      .catch((e) => toastr.error(e))
+      .catch((e) => {
+        console.error("DocumentService onReset error:", {
+          err: e,
+          backendMessage: e?.response?.data?.error?.message,
+          responseStatus: e?.response?.status,
+        });
+        toastr.error(e?.response?.data?.error?.message || e?.message || e);
+      })
       .finally(() => setResetIsLoading(false));
   };
 

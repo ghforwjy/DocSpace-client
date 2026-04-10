@@ -205,7 +205,19 @@ class AxiosClient {
     skipRedirect = false,
     isOAuth = false,
   ): Promise<T> | undefined => {
+    console.log("Request Start:", {
+      url: options.url,
+      method: options.method,
+      data: options.data,
+      baseURL: options.baseURL,
+    });
+
     const onSuccess = (response: AxiosResponse) => {
+      console.log("Request Success:", {
+        url: options.url,
+        responseStatus: response.status,
+        responseData: response.data,
+      });
       const error = this.getResponseError(response);
 
       if (error) throw new Error(error);
@@ -247,7 +259,16 @@ class AxiosClient {
 
     const onError = (errorParam: TError) => {
       let error = errorParam;
-      console.log("Request Failed:", { error });
+      console.log("Request Failed:", {
+        url: options.url,
+        method: options.method,
+        data: options.data,
+        baseURL: options.baseURL,
+        error: error,
+        backendErrorMessage: error?.response?.data?.error?.message,
+        responseStatus: error?.response?.status,
+        responseHeaders: error?.response?.headers,
+      });
 
       // let errorText = error.response
       //   ? this.getResponseError(error.response)
